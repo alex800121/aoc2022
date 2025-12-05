@@ -135,19 +135,20 @@ decompress n = (timer, curValve, visited)
     curValve = (n - timer `shift` 20) `shiftR` 16
     visited = n `mod` bit 16
 
-day16 :: IO ()
+day16 :: IO (String, String)
 day16 = do
   (vf, (vti, valveMap)) <- (\(x, y) -> (Map.toList $ Map.filterWithKey (\k a -> a /= 0) x, buildMap y (Map.filterWithKey (\k _ -> k == "AA" || (x Map.! k /= 0)) y))) . fromJust . parseMaybe valveParser <$> (getDataDir >>= readFile . (++ "/input/input16.txt"))
   let valveFlow = V.replicate (length vti) 0 V.// map (first (vti Map.!)) vf
-  putStrLn
-    . ("day16a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . fst
     $ dfs False valveFlow valveMap (30, 0, 0)
-  putStrLn
-    . ("day16b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . solveB
     . IM.toList
     . snd
     $ dfs True valveFlow valveMap (26, 0, 0)
+  pure (finalAnsa, finalAnsb)

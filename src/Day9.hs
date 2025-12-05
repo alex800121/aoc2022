@@ -27,18 +27,18 @@ step (s, x : xs) (d, n)
 
 move :: Index -> Dir -> Index
 move i d = i +& i'
-  where
-    i' = case d of
-      R -> (1, 0)
-      L -> (-1, 0)
-      U -> (0, 1)
-      D -> (0, -1)
+ where
+  i' = case d of
+    R -> (1, 0)
+    L -> (-1, 0)
+    U -> (0, 1)
+    D -> (0, -1)
 
 -- follow :: Rope -> Index -> Rope
 follow (s, [], f) x = (Set.insert x s, f [x])
 follow (s, y : ys, f) x = follow (s, ys, f . (x :)) y'
-  where
-    y' = y `follows` x
+ where
+  y' = y `follows` x
 
 follows :: Index -> Index -> Index
 follows y@(a, b) x@(c, d)
@@ -48,8 +48,19 @@ follows y@(a, b) x@(c, d)
 surrounds :: Index -> Index -> Bool
 surrounds x y = x `elem` [y +& (a, b) | a <- [(-1) .. 1], b <- [(-1) .. 1]]
 
-day9 :: IO ()
+day9 :: IO (String, String)
 day9 = do
   input <- concatMap ((\(x, y) -> replicate y (x, 1)) . (\(x : y : _) -> (read @Dir x, read @Int y)) . words) . lines <$> (getDataDir >>= readFile . (++ "/input/input9.txt"))
-  putStrLn $ ("day9a: " ++) $ show $ length $ fst $ foldl' step (Set.empty, replicate 2 (0, 0)) input
-  putStrLn $ ("day9b: " ++) $ show $ length $ fst $ foldl' step (Set.empty, replicate 10 (0, 0)) input
+  let
+   !finalAnsa
+    = show
+    $ length
+    $ fst
+    $ foldl' step (Set.empty, replicate 2 (0, 0)) input
+  let
+   !finalAnsb
+    = show
+    $ length
+    $ fst
+    $ foldl' step (Set.empty, replicate 10 (0, 0)) input
+  pure (finalAnsa, finalAnsb)

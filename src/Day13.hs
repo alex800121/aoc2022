@@ -29,10 +29,21 @@ instance Foldable IList where
 iListParser :: Parser (IList Int)
 iListParser = ((I <$> signedInteger) <|> (char '[' >> L <$> many iListParser <* char ']')) <* optional (char ',')
 
-day13 :: IO ()
+day13 :: IO (String, String)
 day13 = do
   input <- map (map (fromJust . parseMaybe iListParser) . lines) . splitOn "\n\n" <$> (getDataDir >>= readFile . (++ "/input/input13.txt"))
   let dividers = [L [L [I 2]], L [L [I 6]]]
       input' = sort $ dividers ++ concat input
-  putStrLn $ ("day13a: " ++) $ show $ sum $ map (+ 1) $ findIndices (\(x : y : _) -> x <= y) input
-  putStrLn $ ("day13b: " ++) $ show $ product $ map (+ 1) $ findIndices (`elem` dividers) input'
+  let
+   !finalAnsa
+    = show
+    $ sum
+    $ map (+ 1)
+    $ findIndices (\(x : y : _) -> x <= y) input
+  let
+   !finalAnsb
+    = show
+    $ product
+    $ map (+ 1)
+    $ findIndices (`elem` dividers) input'
+  pure (finalAnsa, finalAnsb)

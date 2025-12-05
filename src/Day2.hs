@@ -37,15 +37,24 @@ roundScore oppo me = outcomeScore oppo me + playerScore me
 
 calcPlayer :: (String, String) -> (RPS, RPS)
 calcPlayer (oppo, outcome) = (oppo', me oppo')
-  where
-    oppo' = guideA oppo
-    me = case outcome of
-      "X" -> pred
-      "Y" -> id
-      "Z" -> succ
+ where
+  oppo' = guideA oppo
+  me = case outcome of
+    "X" -> pred
+    "Y" -> id
+    "Z" -> succ
 
-day2 :: IO ()
+day2 :: IO (String, String)
 day2 = do
   guide <- map ((\(x : y : _) -> (x, y)) . words) . lines <$> (getDataDir >>= readFile . (++ "/input/input2.txt"))
-  putStrLn $ ("day2a: " ++) $ show $ sum $ map (uncurry roundScore . bimap guideA guideA) guide
-  putStrLn $ ("day2b: " ++) $ show $ sum $ map (uncurry roundScore . calcPlayer) guide
+  let
+   !finalAnsa
+    = show
+    $ sum
+    $ map (uncurry roundScore . bimap guideA guideA) guide
+  let
+   !finalAnsb
+    = show
+    $ sum
+    $ map (uncurry roundScore . calcPlayer) guide
+  pure (finalAnsa, finalAnsb)

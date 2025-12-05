@@ -55,7 +55,7 @@ opParser = do
   space
   pure $ \y -> x (a y) (b y)
 
-day11 :: IO ()
+day11 :: IO (String, String)
 day11 = do
   -- monkeys <- (\x -> V.replicate (length x) undefined V.// x) . fromJust . parseMaybe monkeysParser <$> readFile "test11.txt"
   monkeys <-
@@ -64,9 +64,9 @@ day11 = do
       . parseMaybe monkeysParser
       <$> (getDataDir >>= readFile . (++ "/input/input11.txt"))
   let cm = V.foldl1' lcm $ V.map test monkeys
-  putStrLn
-    . ("day11a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . product
     . take 2
     . sortBy (comparing Down)
@@ -74,9 +74,9 @@ day11 = do
     . V.toList
     . (!! 20)
     $ iterate (\x -> foldl' (monkeyInspects (`div` 3)) x [0 .. (length x - 1)]) monkeys
-  putStrLn
-    . ("day11b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . product
     . take 2
     $ sortBy
@@ -86,3 +86,4 @@ day11 = do
           . (!! 10000)
           $ iterate (\x -> foldl' (monkeyInspects (`mod` cm)) x [0 .. (length x - 1)]) monkeys
       )
+  pure (finalAnsa, finalAnsb)

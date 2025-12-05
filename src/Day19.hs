@@ -97,14 +97,15 @@ blueprintParser =
 
 day19 = do
   input <- fromJust . parseMaybe blueprintParser <$> (getDataDir >>= readFile . (++ "/input/input19.txt"))
-  putStrLn
-    . ("day19a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . sum
     $ parMap rpar (\(i, bp) -> i * dfs bp (G 24 [0, 0, 1] [0, 0, 0] 0)) input
-  putStrLn
-    . ("day19b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . product
     . parMap rpar (\(_, bp) -> dfs bp (G 32 [0, 0, 1] [0, 0, 0] 0))
     $ take 3 input
+  pure (finalAnsa, finalAnsb)

@@ -66,17 +66,18 @@ readInput xs = Lazy.runST $ Lazy.fixST go
               x' = fromV3 x
       (,) <$> g (pure maxBound, pure minBound) xs <*> V.freeze v
 
-day18 :: IO ()
+day18 :: IO (String, String)
 day18 = do
   input0 <- map ((\[x, y, z] -> V3 x y z) . map (succ . read @Int) . splitOn ",") . lines <$> (getDataDir >>= readFile . (++ "/input/input18.txt"))
   let (minMax, input) = readInput input0
-  putStrLn
-    . ("day18a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ day18a input
-  putStrLn
-    . ("day18b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . subtract (uncurry calcSurface minMax)
     . day18a
     $ flood (minMax, input)
+  pure (finalAnsa, finalAnsb)

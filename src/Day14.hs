@@ -48,7 +48,7 @@ solveB cave base y xs acc
       | otherwise = acc
     acc' = acc + IS.size xs
 
-day14 :: IO ()
+day14 :: IO (String, String)
 day14 = do
   cave <-
     Set.unions
@@ -57,14 +57,15 @@ day14 = do
       <$> (getDataDir >>= readFile . (++ "/input/input14.txt"))
   let bottom = maximum $ Set.map snd cave
       base = bottom + 1
-  putStrLn
-    . ("day14a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . subtract 1
     . fromJust
     . findIndex ((>= bottom) . snd . fst)
     $ iterate (settleSand bottom origin) (origin, cave)
-  putStrLn
-    . ("day14b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ solveB cave base 0 (IS.singleton 500) 0
+  pure (finalAnsa, finalAnsb)

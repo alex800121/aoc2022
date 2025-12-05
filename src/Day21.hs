@@ -27,8 +27,8 @@ instance (Num a) => Num (Alg a) where
   Alg a + Alg b = Alg (zipWith' (+) a b)
   Alg a - Alg b = Alg (zipWith' (-) a b)
   Alg a * Alg b = Alg (mul a b)
-    where
-      mul a b = foldl1' (zipWith' (+)) $ zipWith (\x -> map (* x)) a $ [x ++ b | x <- map (`replicate` 0) [0 ..]]
+   where
+    mul a b = foldl1' (zipWith' (+)) $ zipWith (\x -> map (* x)) a $ [x ++ b | x <- map (`replicate` 0) [0 ..]]
   abs = undefined
   signum = undefined
   fromInteger = undefined
@@ -40,14 +40,14 @@ zipWith' g (x : xs) (y : ys) = g x y : zipWith' g xs ys
 
 reduceMonkeyTree :: Monkey (Alg Integer) -> Monkey (Alg Integer)
 reduceMonkeyTree m = let m' = f m in if m == m' then m else reduceMonkeyTree m'
-  where
-    f (Yell a) = Yell a
-    f (Calc Divide a b) = case (reduceMonkeyTree a, reduceMonkeyTree b) of
-      (Yell (Alg [a']), Yell (Alg [b'])) -> Yell $ Alg [a' `div` b']
-      (a', b') -> Calc Divide a' b'
-    f (Calc op a b) = case (reduceMonkeyTree a, reduceMonkeyTree b) of
-      (Yell a', Yell b') -> Yell $ interpretOp' op a' b'
-      (a', b') -> Calc op a' b'
+ where
+  f (Yell a) = Yell a
+  f (Calc Divide a b) = case (reduceMonkeyTree a, reduceMonkeyTree b) of
+    (Yell (Alg [a']), Yell (Alg [b'])) -> Yell $ Alg [a' `div` b']
+    (a', b') -> Calc Divide a' b'
+  f (Calc op a b) = case (reduceMonkeyTree a, reduceMonkeyTree b) of
+    (Yell a', Yell b') -> Yell $ interpretOp' op a' b'
+    (a', b') -> Calc op a' b'
 
 monkeyParser :: (String -> Parser a) -> Parser (Map String (Either a (String, Op, String)))
 monkeyParser f =
@@ -103,11 +103,21 @@ solveEqual (Calc Minus a b, x) = case reduceMonkeyTree $ Calc Plus x b of
   y' -> solveEqual (reduceMonkeyTree b, reduceMonkeyTree $ Calc Minus a x)
 solveEqual (Calc Divide a b, x) = solveEqual (reduceMonkeyTree a, reduceMonkeyTree $ Calc Multiply x b)
 
-day21 :: IO ()
+day21 :: IO (String, String)
 day21 = do
   x <- getDataDir >>= readFile . (++ "/input/input21.txt")
   let input = fromJust $ parseMaybe (monkeyParser (const (fromIntegral <$> signedInteger))) x
       input' = fromJust $ parseMaybe (monkeyParser day21bParser) x
       Calc _ l r = buildMonkeyTree input' "root"
-  putStrLn $ ("day21a: " ++) $ show $ calcMonkeyTree interpretOp $ buildMonkeyTree input "root"
-  putStrLn $ ("day21b: " ++) $ show $ (\(x : y : _) -> negate x `div` y) $ (\(Alg x, Alg y) -> zipWith' (-) x y) $ solveEqual (reduceMonkeyTree l, reduceMonkeyTree r)
+  let
+   !finalAnsa
+    = show
+    $ calcMonkeyTree interpretOp
+    $ buildMonkeyTree input "root"
+  let
+   !finalAnsb
+    = show
+    $ (\(x : y : _) -> negate x `div` y)
+    $ (\(Alg x, Alg y) -> zipWith' (-) x y)
+    $ solveEqual (reduceMonkeyTree l, reduceMonkeyTree r)
+  pure (finalAnsa, finalAnsb)

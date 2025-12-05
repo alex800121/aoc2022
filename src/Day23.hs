@@ -117,15 +117,16 @@ solveA e = square - n
     h = V.length $ V.dropWhile (== 0) $ V.reverse $ V.dropWhile (== 0) e
     square = h * (256 - b - a)
 
-day23 :: IO ()
+day23 :: IO (String, String)
 day23 = do
   input <- readInput <$> (getDataDir >>= readFile . (++ "/input/input23.txt"))
-  putStrLn
-    . ("day23a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . solveA
     $ runA 10 North input
-  putStrLn
-    . ("day23b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ runB North input
+  pure (finalAnsa, finalAnsb)

@@ -77,17 +77,18 @@ bfs bound blizzard ends !s !t
 
 solve b bl ends s = bfs b bl ends (IS.singleton s) 0
 
-day24 :: IO ()
+day24 :: IO (String, String)
 day24 = do
   blizzard <- inputParser <$> (getDataDir >>= readFile . (++ "/input/input24.txt"))
   let bound@((mx, my), (w, h)) = bounds blizzard
       start = toInt (mx, my - 1)
       end = toInt (w, h + 1)
-  putStrLn
-    . ("day24a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ solve bound blizzard [end] start
-  putStrLn
-    . ("day24b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ solve bound blizzard [end, start, end] start
+  pure (finalAnsa, finalAnsb)

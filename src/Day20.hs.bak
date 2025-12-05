@@ -52,19 +52,20 @@ solve x input (posToId, idToPos) =
         let i = posToId V.! (((idToPos V.! x) + j) `mod` V.length input)
     ]
 
-day20 :: IO ()
+day20 :: IO (String, String)
 day20 = do
   rawInput <- map (read @Int) . lines <$> (getDataDir >>= readFile . (++ "/input/input20.txt"))
   let input = V.fromList rawInput
       Just zero = elemIndex 0 rawInput
       inputB = V.map (* 811589153) input
-  putStrLn
-    . ("day20a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     . solve zero input
     $ solveB 1 input (V.generate (V.length input) id)
-  putStrLn
-    . ("day20b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     . solve zero inputB
     $ solveB 10 inputB (V.generate (V.length input) id)
+  pure (finalAnsa, finalAnsb)

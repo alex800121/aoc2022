@@ -90,16 +90,17 @@ move len lookup chain jump index n = do
       newPos = (pos + n) `mod` (len - 1)
   insertNewPos lookup chain jump index 0 newPos
 
-day20 :: IO ()
+day20 :: IO (String, String)
 day20 = do
   rawInput <- V.fromList . map (read @Int) . lines <$> (getDataDir >>= readFile . (++ "/input/input20.txt"))
   -- rawInput <- V.fromList . map (read @Int) . lines <$> (getDataDir >>= readFile . (++ "/input/test20.txt"))
-  putStrLn
-    . ("day20a: " ++)
-    . show
+  let
+   !finalAnsa
+    = show
     $ run 1 1 rawInput
-  putStrLn
-    . ("day20b: " ++)
-    . show
+  let
+   !finalAnsb
+    = show
     $ run 10 key rawInput
 
+  pure (finalAnsa, finalAnsb)
